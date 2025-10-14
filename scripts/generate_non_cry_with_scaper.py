@@ -121,11 +121,6 @@ def main():
             disable_sox_warnings=True,
             no_audio=False,
             txt_path=None,
-            foreground=True,
-            background=True,
-            sr=args.sr,
-            bitdepth=16,
-            channels=1,
         )
 
     print(f"Done. Wrote {args.num} files to {out_dir}")
