@@ -1,57 +1,94 @@
-# Baby Cry vs Non-Cry Data Preparation
+# 👶 Baby Cry vs Non-Cry Data Preparation
 
-This repository contains two main scripts for preparing a dataset of baby cries and non-cry sounds:
+![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python\&logoColor=white)
+![Dependencies](https://img.shields.io/badge/Dependencies-pip-blue?logo=pypi\&logoColor=white)
+![Dataset](https://img.shields.io/badge/Dataset-cry/non--cry-green?logo=database\&logoColor=white)
 
-* `scripts/prepare_cry_dataset.py`: Flattens and standardizes your existing cry clips into 7-second mono WAV files.
-* `scripts/generate_non_cry_with_scaper.py`: Synthesizes 7-second non-cry household mixtures using Scaper.
+This repo contains tools to prepare a dataset for detecting baby cries versus non-cry sounds.
 
-Both scripts target **16 kHz, 16-bit mono WAV** files by default and save their outputs to `Dataset/cry_merged` (cry clips) and `Dataset/non-cry` (non-cry mixtures).
+**Scripts included:**
 
-## Prerequisites (Windows)
+* `scripts/prepare_cry_dataset.py` → Standardizes your existing cry clips into **7-second mono WAVs**.
+* `scripts/generate_non_cry_with_scaper.py` → Synthesizes **7-second non-cry household mixtures** using Scaper.
 
-1. **Python**: Version 3.10+ recommended.
-2. **FFmpeg**: Required by pydub to decode `.3gp` files. Download from [gyan.dev FFmpeg builds](https://www.gyan.dev/ffmpeg/builds/) and add the `bin/` folder to your PATH.
-3. **SoX (Optional)**: Used by Scaper for audio processing. Install and add to PATH if needed.
-4. **Python Dependencies**: Create a virtual environment and install packages:
+> Both scripts output **16 kHz, 16-bit mono WAVs** by default:
+> `Dataset/cry_merged` → cry clips
+> `Dataset/non-cry` → non-cry mixtures
 
-   * `python -m venv .venv`
-   * `.venv\Scripts\activate`
-   * `pip install -r requirements.txt`
+---
 
-If Scaper import errors occur, ensure you have a working compiler or run `pip install scaper` inside the virtual environment.
+## 🛠 Prerequisites (Windows)
 
-## Folder Structure
+1. **Python 3.10+** ✅
+2. **FFmpeg** (required by pydub for `.3gp` files)
 
-* `Dataset/cry/` → Your existing nested cry data (3gp, wav, etc.)
+   * Download: [gyan.dev FFmpeg builds](https://www.gyan.dev/ffmpeg/builds/)
+   * Add the `bin/` folder to your **PATH**
+3. **SoX (optional)** 🎶
 
-* `Dataset/non-cry/` → Will be created with generated WAVs
+   * Needed by Scaper for extra audio processing
+   * Install and add to **PATH** if using
+4. **Python packages** 📦
 
-* `Dataset/cry_merged/` → Will be created with flattened, standardized WAVs
+```powershell
+# Create & activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate
 
-* `Soundbanks/backgrounds/` → Background household ambiences (WAVs)
+# Install dependencies
+pip install -r requirements.txt
+```
 
-* `Soundbanks/events/` → Foreground household events, organized by label (e.g., `events/kitchen/*.wav`)
+> ⚠️ If Scaper import errors occur, ensure you have a working compiler or run:
+> `pip install scaper` inside the venv.
 
-Sources for WAVs can include freesound.org, ESC-50, UrbanSound8K, etc. Make sure to respect licenses.
+---
 
-## Usage
+## 📂 Folder Structure
 
-1. **Prepare Cry WAVs (7s)**:
+```
+Dataset/
+  cry/            # your existing cry data (3gp, wav, etc.)
+  cry_merged/     # created after standardization
+  non-cry/        # generated WAVs
+Soundbanks/
+  backgrounds/    # household background ambiences
+  events/         # foreground household events (organized by label)
+                  # e.g., events/kitchen/*.wav, events/footsteps/*.wav
+```
 
-`.venv\Scripts\activate`
-`python scripts/prepare_cry_dataset.py --input Dataset/cry --output Dataset/cry_merged --overwrite`
+💡 **Tips:**
 
-2. **Generate Non-Cry Mixtures (7s) Using Scaper**:
+* Backgrounds = ambient sounds
+* Events = foreground sounds like footsteps, dishes, etc.
+* Sources: freesound.org, ESC-50, UrbanSound8K. Respect licenses!
 
-`.venv\Scripts\activate`
-`python scripts/generate_non_cry_with_scaper.py --bg_folder Soundbanks/backgrounds --event_folder Soundbanks/events --output Dataset/non-cry --num 200 --save_jams`
+---
 
-You can adjust parameters like `--num`, `--min_events`, `--max_events`, `--ref_db`, and event SNR/time ranges in the script.
+## 🚀 Usage
 
-## Tips for Training
+### 1️⃣ Prepare Cry WAVs (7s)
 
-* Balance cry vs non-cry counts and consider augmentations (gain, slight time/pitch shifts) on the cry samples.
-* Keep validation/test sets separate and speaker-independent.
-* Train with the same sample rate and channel count (mono, 16 kHz) that will be used during inference.
+```powershell
+.venv\Scripts\activate
+python scripts/prepare_cry_dataset.py --input Dataset/cry --output Dataset/cry_merged --overwrite
+```
+
+### 2️⃣ Generate Non-Cry Mixtures (7s)
+
+```powershell
+.venv\Scripts\activate
+python scripts/generate_non_cry_with_scaper.py --bg_folder Soundbanks/backgrounds --event_folder Soundbanks/events --output Dataset/non-cry --num 200 --save_jams
+```
+
+> 🔧 Adjust `--num`, `--min_events`, `--max_events`, `--ref_db`, and SNR/time ranges directly in the script for more control.
+
+---
+
+## 📊 Tips for Training
+
+* ⚖️ **Balance cry vs non-cry samples** and optionally apply augmentations (gain, small time/pitch shifts).
+* 🧪 Keep **validation/test sets separate** and speaker-independent.
+* 🎧 Train with the **same sample rate & mono channel** as intended for inference.
 
 ---
